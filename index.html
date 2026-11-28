@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuestro calendario de adviento</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="nieve" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <h1>Cuenta atrás hasta Navidad</h1>
+      <p class="sub">Un detalle para ti cada día, mi amor</p>
+    </header>
+
+    <section id="calendario" aria-label="Calendario de adviento"></section>
+    <p id="aviso" class="aviso"></p>
+  </main>
+
+  <!-- Ventana que se abre al pulsar un día -->
+  <div id="modal" class="modal" hidden>
+    <div class="tarjeta" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <button id="cerrar" class="cerrar" aria-label="Cerrar">&times;</button>
+      <p class="modal-dia" id="modal-dia"></p>
+      <h2 id="modal-titulo"></h2>
+      <img id="modal-foto" alt="" hidden>
+      <p id="modal-texto"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       CONFIGURACIÓN
+       ===================================================== */
+    const ANIO = 2026;           // Año del calendario
+    const NOMBRE = "mi amor";    // Cómo la llamas (sale en el mensaje de "aún no")
+
+    /* =====================================================
+       AQUÍ VAN TUS MENSAJES Y FOTOS  (lo único que tienes que editar)
+       -----------------------------------------------------
+       Un bloque por día, del 1 al 24.
+       - titulo: título corto (opcional, puede ir vacío "")
+       - texto:  el mensaje (opcional)
+       - foto:   ruta a la foto (opcional). Ejemplo: "fotos/dia1.jpg"
+                 Si no quieres foto, déjalo en "".
+       Sube tus fotos a una carpeta "fotos" en el repositorio de GitHub.
+       Ojo: GitHub distingue mayúsculas y minúsculas en los nombres.
+       ===================================================== */
+    const DIAS = {
+      1:  { titulo: "Empieza la cuenta atrás", texto: "Este es un mensaje de ejemplo. Aquí va lo que quieras decirle ❤️", foto: "" },
+      2:  { titulo: "", texto: "", foto: "" },
+      3:  { titulo: "", texto: "", foto: "" },
+      4:  { titulo: "", texto: "", foto: "" },
+      5:  { titulo: "", texto: "", foto: "" },
+      6:  { titulo: "", texto: "", foto: "" },
+      7:  { titulo: "", texto: "", foto: "" },
+      8:  { titulo: "", texto: "", foto: "" },
+      9:  { titulo: "", texto: "", foto: "" },
+      10: { titulo: "", texto: "", foto: "" },
+      11: { titulo: "", texto: "", foto: "" },
+      12: { titulo: "", texto: "", foto: "" },
+      13: { titulo: "", texto: "", foto: "" },
+      14: { titulo: "", texto: "", foto: "" },
+      15: { titulo: "", texto: "", foto: "" },
+      16: { titulo: "", texto: "", foto: "" },
+      17: { titulo: "", texto: "", foto: "" },
+      18: { titulo: "", texto: "", foto: "" },
+      19: { titulo: "", texto: "", foto: "" },
+      20: { titulo: "", texto: "", foto: "" },
+      21: { titulo: "", texto: "", foto: "" },
+      22: { titulo: "", texto: "", foto: "" },
+      23: { titulo: "", texto: "", foto: "" },
+      24: { titulo: "", texto: "", foto: "" }
+    };
+    /* ===================================================== */
+
+    // Para probar: añade ?dia=10 al final de la URL (ej: index.html?dia=10)
+    const prueba = parseInt(new URLSearchParams(location.search).get("dia"), 10);
+    const hoy = new Date();
+
+    function estaAbierto(d) {
+      if (!isNaN(prueba)) return d <= prueba;
+      return hoy >= new Date(ANIO, 11, d, 0, 0, 0); // 11 = diciembre
+    }
+
+    const cal = document.getElementById("calendario");
+    for (let d = 1; d <= 24; d++) {
+      const b = document.createElement("button");
+      b.className = "dia";
+      b.type = "button";
+      const abierto = estaAbierto(d);
+      b.classList.add(abierto ? "abierto" : "cerrado");
+      b.style.setProperty("--i", d);
+      b.innerHTML = '<span class="num">' + d + '</span><span class="icono">' + (abierto ? "♥" : "❄") + '</span>';
+      b.setAttribute("aria-label", "Día " + d + (abierto ? "" : " (todavía bloqueado)"));
+      b.addEventListener("click", () => abierto ? abrir(d) : bloqueado(b));
+      cal.appendChild(b);
+    }
+
+    const aviso = document.getElementById("aviso");
+    function bloqueado(b) {
+      b.classList.remove("temblar"); void b.offsetWidth; b.classList.add("temblar");
+      aviso.textContent = "Todavía no, " + NOMBRE + "… ten paciencia 💕";
+      clearTimeout(bloqueado.t);
+      bloqueado.t = setTimeout(() => aviso.textContent = "", 2600);
+    }
+
+    const modal = document.getElementById("modal");
+    const foto = document.getElementById("modal-foto");
+    function abrir(d) {
+      const c = DIAS[d] || {};
+      document.getElementById("modal-dia").textContent = d + " de diciembre";
+      document.getElementById("modal-titulo").textContent = c.titulo || "Para ti";
+      document.getElementById("modal-texto").textContent = c.texto || "";
+      if (c.foto) { foto.src = c.foto; foto.hidden = false; } else { foto.hidden = true; foto.removeAttribute("src"); }
+      modal.hidden = false;
+      document.getElementById("cerrar").focus();
+    }
+    function cerrar() { modal.hidden = true; }
+    document.getElementById("cerrar").addEventListener("click", cerrar);
+    modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+    // Nieve y corazones cayendo
+    const nieve = document.getElementById("nieve");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 38; i++) {
+        const s = document.createElement("span");
+        s.textContent = i % 7 === 0 ? "♥" : "•";
+        s.className = i % 7 === 0 ? "copo corazon" : "copo";
+        s.style.left = Math.random() * 100 + "%";
+        s.style.fontSize = (8 + Math.random() * 14) + "px";
+        s.style.animationDuration = (9 + Math.random() * 12) + "s";
+        s.style.animationDelay = (-Math.random() * 20) + "s";
+        nieve.appendChild(s);
+      }
+    }
+  </script>
+</body>
+</html>

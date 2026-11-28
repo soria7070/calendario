@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap');
+
+:root {
+  --vino: #3b0f1e;
+  --vino-claro: #5e1a31;
+  --pino: #1f3f33;
+  --oro: #e0b96f;
+  --rosa: #f5d6d0;
+  --crema: #fff6ec;
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --script: 'Pinyon Script', 'Snell Roundhand', cursive;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: var(--serif);
+  color: var(--crema);
+  background:
+    radial-gradient(ellipse at 50% -10%, #7a2441 0%, transparent 60%),
+    linear-gradient(180deg, var(--vino) 0%, #240812 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 18px 64px;
+}
+
+header { text-align: center; margin-bottom: 36px; }
+
+h1 {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 10vw, 4.6rem);
+  line-height: 1.1;
+  color: var(--oro);
+  text-shadow: 0 2px 18px rgba(224, 185, 111, .35);
+}
+
+.sub {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--rosa);
+}
+
+/* ---------- Calendario ---------- */
+#calendario {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  #calendario { grid-template-columns: repeat(6, 1fr); gap: 16px; }
+}
+
+.dia {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px solid var(--oro);
+  border-radius: 14px 14px 14px 14px;
+  font-family: var(--serif);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+/* Lazo vertical de regalo */
+.dia::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 7px;
+  transform: translateX(-50%);
+  background: rgba(224, 185, 111, .28);
+}
+
+.dia .num, .dia .icono { position: relative; z-index: 1; }
+
+.dia .num {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.dia .icono { font-size: .9rem; opacity: .85; }
+
+/* Bloqueado: verde pino, frío */
+.dia.cerrado {
+  background: linear-gradient(160deg, #2a5645, var(--pino));
+  color: var(--rosa);
+  border-color: rgba(224, 185, 111, .55);
+}
+.dia.cerrado .num { background: rgba(31, 63, 51, .85); }
+
+/* Abierto: rojo cálido, brillo dorado */
+.dia.abierto {
+  background: linear-gradient(160deg, #a3294f, var(--vino-claro));
+  color: var(--crema);
+  box-shadow: 0 0 0 1px rgba(224, 185, 111, .3), 0 6px 22px rgba(224, 185, 111, .22);
+}
+.dia.abierto .num { background: rgba(94, 26, 49, .85); }
+.dia.abierto .icono { color: var(--oro); font-size: 1.05rem; }
+
+.dia.abierto:hover, .dia.abierto:focus-visible {
+  transform: translateY(-4px) rotate(-1.5deg);
+  box-shadow: 0 10px 28px rgba(224, 185, 111, .4);
+}
+
+.dia:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+
+.dia.temblar { animation: temblar .45s ease; }
+@keyframes temblar {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.aviso {
+  min-height: 1.6em;
+  margin-top: 26px;
+  text-align: center;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--oro);
+}
+
+/* ---------- Ventana del mensaje ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 4, 10, .78);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+.modal[hidden] { display: none; }
+
+.tarjeta {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 34px 26px 30px;
+  text-align: center;
+  color: #4a1a28;
+  background: var(--crema);
+  border: 2px solid var(--oro);
+  border-radius: 18px;
+  box-shadow: 0 0 0 6px var(--vino-claro), 0 24px 60px rgba(0, 0, 0, .5);
+  animation: aparece .3s ease;
+}
+@keyframes aparece {
+  from { opacity: 0; transform: scale(.92) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-dia {
+  font-style: italic;
+  font-size: 1.1rem;
+  color: #a3294f;
+}
+
+.tarjeta h2 {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1.15;
+  margin: 4px 0 16px;
+  color: #7a2441;
+}
+
+.tarjeta img {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: cover;
+  margin: 0 auto 18px;
+  border: 6px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(59, 15, 30, .3);
+  transform: rotate(-1.2deg);
+}
+.tarjeta img[hidden] { display: none; }
+
+#modal-texto {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.cerrar {
+  position: absolute;
+  top: 8px; right: 12px;
+  width: 38px; height: 38px;
+  border: none;
+  background: none;
+  font-size: 2rem;
+  line-height: 1;
+  color: #7a2441;
+  cursor: pointer;
+}
+.cerrar:focus-visible { outline: 2px solid #a3294f; border-radius: 50%; }
+
+/* ---------- Nieve ---------- */
+#nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.copo {
+  position: absolute;
+  top: -30px;
+  color: rgba(255, 246, 236, .75);
+  animation: caer linear infinite;
+}
+.copo.corazon { color: rgba(245, 120, 150, .7); }
+
+@keyframes caer {
+  0%   { transform: translateY(-5vh) translateX(0); }
+  50%  { transform: translateY(55vh) translateX(22px); }
+  100% { transform: translateY(110vh) translateX(-12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dia, .tarjeta { animation: none; transition: none; }
+}
